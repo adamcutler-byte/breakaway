@@ -165,7 +165,7 @@ button.strava{background:#fc5200;color:#fff}button.strava:hover{background:#e34a
 .chk input{width:22px;height:22px;accent-color:var(--hot)}
 #sw{display:flex;gap:8px;flex-wrap:wrap}#sw button{width:44px;padding:0;border:3px solid transparent}#sw button[aria-pressed=true]{border-color:#fff}
 #code{font-size:58px;letter-spacing:.06em;user-select:text;-webkit-user-select:text}
-#who{list-style:none;padding:0;margin:0;display:grid;gap:6px}#openL{list-style:none;padding:0;margin:0;display:grid;gap:6px}#openL li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px}#openL li div{display:grid}#openL li span{font-size:14px;opacity:.85}#acForm details{font-size:14px;line-height:1.45}#acForm summary{min-height:32px;cursor:pointer}#acForm a{color:inherit}#acTxt:empty{display:none}#acSpam{background:var(--sun);color:var(--ink);border-radius:10px;padding:10px 14px}#acForm input{width:100%;font-size:16px;min-height:44px;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 12px}#acSub{padding-top:6px}#who li{background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px}
+#who{list-style:none;padding:0;margin:0;display:grid;gap:6px}#openL{list-style:none;padding:0;margin:0;display:grid;gap:6px}#openL li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px}#openL li div{display:grid}#openL li span{font-size:14px;opacity:.85}#acForm details{font-size:14px;line-height:1.45}#acForm summary{min-height:32px;cursor:pointer}#acForm a{color:inherit}#sBtn{font-size:15px;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 14px}#acTxt:empty{display:none}#acSpam{background:var(--sun);color:var(--ink);border-radius:10px;padding:10px 14px}#acForm input{width:100%;font-size:16px;min-height:44px;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 12px}#acSub{padding-top:6px}#who li{background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#stats b{display:block;font:800 30px/1 "Saira Condensed",sans-serif}#stats span{font-size:13px;opacity:.85}
 #pchart{width:100%;height:80px;display:block}
 .dlg h3{font-size:22px}.st,#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st b{display:block;font:800 26px/1 "Saira Condensed",sans-serif}.st span{font-size:13px;opacity:.85}
@@ -199,6 +199,7 @@ textarea{width:100%;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,2
  <label>FTP (watts)<input type="number" id="sFtp" min="60" max="500"></label><label>Cadence for mid-road (rpm)<input type="number" id="sBase" min="60" max="110"></label></div>
  <label><span>Hill feel on the bike: <b id="feelV"></b></span><input type="range" id="sFeel" min="0" max="100" step="10"></label>
  <label class="chk"><input type="checkbox" id="sSteer">Steer with cadence</label>
+ <p id="sBtn" role="status" hidden></p>
  <label class="chk"><input type="checkbox" id="sSprint">Sprint above 150% FTP to fire a power-up</label>
  <label class="chk"><input type="checkbox" id="sWide">Always landscape, even if the screen is locked upright</label>
  <label class="chk"><input type="checkbox" id="sSound">Sound</label>
