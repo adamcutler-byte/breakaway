@@ -3,7 +3,7 @@ import json,base64,glob,os,tempfile
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 R=lambda f:open(HERE+'src/'+f).read()
 m=R('main.js').replace('@@PACKS@@',R('packs.js'))
-for k,f in(('@@TIDY@@','tidy.js'),('@@COURSES@@','courses.js'),('@@CAT@@','catalog.js'),('@@GFX1@@','gfx1.js'),('@@SKY@@','sky.js'),('@@GFX2@@','gfx2.js'),('@@WX@@','weather.js'),('@@ACC@@','account.js'),('@@ONL@@','online.js'),('@@ROUTES@@','routes.js'),('@@TOUR@@','tour.js'),('@@LIB@@','library.js'),('@@EDIT@@','editor.js'),('@@LOG@@','changelog.js'),('@@LIFE@@','life.js'),('@@HIGH@@','highland.js'),('@@AUD@@','audio.js')):
+for k,f in(('@@TIDY@@','tidy.js'),('@@PELOTON@@','peloton.js'),('@@COURSES@@','courses.js'),('@@CAT@@','catalog.js'),('@@GFX1@@','gfx1.js'),('@@SKY@@','sky.js'),('@@GFX2@@','gfx2.js'),('@@WX@@','weather.js'),('@@ACC@@','account.js'),('@@ONL@@','online.js'),('@@ROUTES@@','routes.js'),('@@TOUR@@','tour.js'),('@@LIB@@','library.js'),('@@EDIT@@','editor.js'),('@@LOG@@','changelog.js'),('@@LIFE@@','life.js'),('@@HIGH@@','highland.js'),('@@AUD@@','audio.js')):
     if k in m:m=m.replace(k,R(f))
 import struct,hashlib
 OUT=HERE+'../'
