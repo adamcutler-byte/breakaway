@@ -218,6 +218,10 @@ textarea{width:100%;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,2
  <p id="netErr" role="status"></p>
  <div class="btns"><button id="netClose">Leave</button><button class="go" id="netGo" hidden>Start race</button></div>
 </div></div>
+<div class="dlg" id="endDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="eTitle" aria-describedby="eTxt"><div>
+ <h2 id="eTitle">End this ride?</h2><p id="eTxt"></p>
+ <div class="btns"><button id="endYes">End ride</button><button class="go" id="endNo">Keep riding</button></div>
+</div></div>
 <div class="dlg" id="doneDlg" hidden role="dialog" aria-label="Result"><div>
  <h2 id="dTitle"></h2><p id="dSub"></p><div id="stats"></div><div class="xp"><div><b id="xpT"></b><span id="xpL"></span></div><u><i id="xpB"></i></u><p id="xpW"></p><p id="xpG"></p></div><svg id="pchart" preserveAspectRatio="none" viewBox="0 0 100 40" aria-label="Power through the ride"></svg>
  <p id="stravaMsg" role="status" style="margin:0"></p>
