@@ -1,5 +1,6 @@
 /* ---------- version and changelog: newest first; the top entry is the version shown in the game ---------- */
 const LOG_=[
+['1.15','1 January 2027','Smoother mountain rides',['Mountain rides draw about half as much in each picture, by skipping scenery you cannot see.','Distant coins and rocks only a few pixels wide use lighter models.','Trees, flowers, rocks and how far you can see are unchanged.']],
 ['1.14','1 January 2027','Smaller updates',['The game now comes in separate files, so an update only downloads what has changed.','Artwork is kept on your device after the first visit.','If part of an update is missing, the game tells you which file instead of looking broken.']],
 ['1.13','1 January 2027','Rider levels',['Admins can see every rider and set their level, from the Admin page.','The Breakaway logo now wraps round the bike frame instead of hanging off it.']],
 ['1.12','1 January 2027','New glasses',['Five new pairs of glasses, each with its own frame: Ridge, Sprint, Breakline, Summit and Tandem. They follow the face, rest on the nose and hook over the ears.','Mirror lenses show their real colours, and you can see the eyes through the smoke and amber ones.','The glasses you already unlocked become the new pair in the same place.']],
