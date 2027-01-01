@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakaway</title>
+@@ICON@@
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="breakaway-online" content="https://ozdcueqqvmolgwlqtjfb.supabase.co|sb_publishable_IjfR9H8hKPp9yzN3C-rRmg_VsgLhnPP"><!-- server address|public key; the key is meant to be visible, access rules live on the server -->
+<meta name="claude:search" content="Breakaway is a 3D indoor cycling racing game. Ride four courses (a tropical lagoon, a snowy mountain pass, a neon city and a lava canyon) with power-ups, computer rivals and live races with friends. Riders level up to unlock bikes, jerseys and helmets, and changing weather affects speed. It reads power, cadence and heart rate from a smart bike over Bluetooth, or plays with keyboard and touch. Similar to a virtual cycling trainer app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;800&family=Saira:wght@400;600&display=swap">
+<style>
+:root{--ink:#12161f;--paper:#fff8ea;--hot:#ff4d2e;--sun:#ffd23f;--glass:rgba(14,18,28,.62)}
+*{box-sizing:border-box;min-width:0}
+html.rot,html.rot body{height:auto}html.rot body{position:fixed;left:0;top:0;transform-origin:0 0}html{background:var(--ink)}html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.45 Saira,system-ui,sans-serif;overflow:hidden;color-scheme:dark;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16px;background:rgba(255,255,255,.14);font-weight:600}
+button:hover{background:rgba(255,255,255,.24)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.go{background:var(--hot);color:#fff;font:800 24px/1 "Saira Condensed",Impact,sans-serif;padding:14px 30px}
+button.go:hover{background:#ff6a4e}
+h1,h2,h3,.num{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1;margin:0}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","@dgreenheck/ez-tree":"https://cdn.jsdelivr.net/npm/@dgreenheck/ez-tree@1.1.0/build/ez-tree.es.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="3D view of the course"></canvas>
+
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(12,16,26,.6),transparent 26%,transparent 42%,rgba(12,16,26,.86) 82%);overflow-y:auto}
+#menu header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 24px}
+#menu header button{background:var(--glass)}
+#menu h1{font-size:clamp(38px,6vw,60px);margin-right:auto;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+#menu .low{padding:0 24px 22px;display:grid;gap:14px;max-width:1280px;width:100%;margin:0 auto}
+#cname{font-size:clamp(32px,5vw,50px)}
+#cblurb{margin:6px 0 0;max-width:56ch;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#courses{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(178px,calc((100% - 50px)/5.35));gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+#courses button{display:grid;gap:4px;text-align:left;padding:12px 14px;background:var(--glass);border:2px solid transparent}
+#courses button[aria-pressed=true]{border-color:var(--sun);background:rgba(14,18,28,.85)}
+#courses b{font:600 20px/1.1 "Saira Condensed",sans-serif}
+#courses span{font-size:14px;font-weight:400;opacity:.85}
+#courses svg{width:100%;height:34px;display:block}
+.chip{display:grid;grid-template-columns:auto auto;gap:0 10px;text-align:left;align-items:baseline;padding:5px 14px;min-width:150px}.chip b{font:600 18px/1.2 "Saira Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip span{font-size:13px;font-weight:400;text-align:right}
+u{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;text-decoration:none;grid-column:1/-1}u i{display:block;height:100%;width:0;background:var(--sun);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.opts label{display:grid;gap:4px;font-size:14px}
+select,input[type=text],input[type=number]{background:rgba(14,18,28,.8);border:1px solid rgba(255,255,255,.28);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
+.opts .push{margin-left:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#8a90a0;margin-right:8px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.dot.on{background:#53e08a}
+@media(max-width:760px) and (orientation:portrait){
+ #menu header{padding:12px 16px;gap:8px}#menu h1{flex:1 0 100%}#menu header button{padding:8px 11px;font-size:15px}#menu .low{padding:0 16px 16px}
+ #courses{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}
+ #courses button{flex:0 0 62%;scroll-snap-align:center}
+ .opts label{flex:1 1 40%}.opts button{flex:1 1 40%}.opts .push{margin-left:0}
+}
+</style>
+<main id="menu">
+ <header>
+  <div class="brand"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 100" role="img" aria-label="Breakaway"><defs><linearGradient id="lgG" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset=".55" stop-color="#ff5a2a"/><stop offset="1" stop-color="#ff3d3d"/></linearGradient><mask id="lgM" maskUnits="userSpaceOnUse" x="0" y="0" width="740" height="100"><rect width="740" height="100" fill="#fff"/><path d="M360 26L485 28L360 30.4Z" fill="#000"/><path d="M360 50L540 52L360 54.4Z" fill="#000"/><path d="M360 74L502 76L360 78.4Z" fill="#000"/></mask></defs><path fill="#fff8ea" fill-rule="evenodd" d="M24.0 0.0 81.0 0.0 90.1 12.0 83.6 39.0 71.0 50.0 80.4 61.0 73.9 88.0 59.0 100.0 0.0 100.0ZM45.0 21.0 62.0 21.0 57.4 40.0 40.4 40.0ZM35.6 60.0 54.6 60.0 50.0 79.0 31.0 79.0ZM102.0 0.0 161.0 0.0 170.1 12.0 161.2 49.0 147.6 60.0 153.0 100.0 124.0 100.0 119.9 63.0 112.9 63.0 104.0 100.0 78.0 100.0ZM123.0 21.0 142.0 21.0 136.7 43.0 117.7 43.0ZM182.0 0.0 244.0 0.0 233.0 21.0 203.0 21.0 198.6 39.0 226.6 39.0 215.6 60.0 193.6 60.0 189.0 79.0 223.0 79.0 212.0 100.0 158.0 100.0ZM263.0 0.0 293.0 0.0 299.0 100.0 270.0 100.0 267.7 43.0 238.0 100.0 209.0 100.0ZM322.0 0.0 348.0 0.0 339.1 37.0 367.0 0.0 397.0 0.0 361.0 46.0 377.0 100.0 347.0 100.0 338.2 66.0 329.8 76.0 324.0 100.0 298.0 100.0Z"/><path fill="url(#lgG)" fill-rule="evenodd" d="M441.0 0.0 471.0 0.0 477.0 100.0 448.0 100.0 445.7 43.0 416.0 100.0 387.0 100.0ZM483.0 0.0 511.0 0.0 506.1 58.0 529.6 14.0 550.6 14.0 553.1 58.0 576.0 0.0 604.0 0.0 561.0 100.0 531.0 100.0 529.6 58.0 508.0 100.0 478.0 100.0ZM615.0 0.0 645.0 0.0 651.0 100.0 622.0 100.0 619.7 43.0 590.0 100.0 561.0 100.0ZM654.0 0.0 684.0 0.0 688.6 35.0 710.0 0.0 740.0 0.0 695.1 62.0 686.0 100.0 660.0 100.0 669.1 62.0Z" mask="url(#lgM)"/></svg></h1><div class="vr"><button id="verBtn" aria-haspopup="dialog"></button><button id="newV" hidden>Update</button></div></div>
+  <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
+  <button id="meBtn" class="chip"><b id="meName"></b><span id="meLv"></span><u><i id="meBar"></i></u></button>
+  <button id="bikeBtn"><i class="dot" id="bikeDot"></i><span id="bikeTxt">Connect bike</span></button>
+  <button id="hrBtn"><i class="dot" id="hrDot"></i><span id="hrTxt">Heart rate</span></button>
+  <button id="garBtn">Garage</button>
+  <button id="fsBtn" hidden>Full screen</button>
+  <button id="setBtn">Settings</button>
+ </header>
+ <div class="low">
+  <div><h2 id="cname"></h2><p id="cblurb"></p></div>
+  <div id="courses" role="group" aria-label="Course"></div>
+  <div class="opts">
+   <label>Laps<select id="laps"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
+   <label>Rivals<select id="rivals"><option value="0">None</option><option value=".7">Steady</option><option value=".84" selected>Even match</option><option value="1">Fierce</option></select></label>
+   <label>Weather<select id="wx"></select></label>
+   <button id="admBtn" hidden>Admin</button><button id="friendsBtn" class="push">Race friends</button>
+   <button id="rideBtn" class="go">Ride</button>
+  </div>
+ </div>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+#tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}#tags div{position:absolute;left:0;top:0;font-weight:600;line-height:1.25;padding:2px 9px;border-radius:20px;background:rgba(14,18,28,.72);color:#fff;white-space:nowrap;will-change:transform}
+#hud>*{position:absolute}
+#hud button{pointer-events:auto}
+.panel{background:var(--glass);border-radius:14px;padding:12px 16px}
+#pw{left:16px;top:16px;width:216px}
+#watts{font-size:76px;display:block}
+#pw small{font-size:15px}
+#pw .row{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+#pw .row b{font:600 26px/1.1 "Saira Condensed",sans-serif;display:block;font-variant-numeric:tabular-nums}
+#pw .row span{font-size:13px;opacity:.85}
+#zone{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:4px}
+#zone i{display:block;height:100%;width:0}
+#top{left:50%;top:16px;transform:translateX(-50%);display:flex;gap:22px;align-items:center;text-align:center}
+#top b{font:800 34px/1 "Saira Condensed",sans-serif;display:block;font-variant-numeric:tabular-nums}
+#top span{font-size:13px}
+#wxc b{display:flex;gap:5px;align-items:center;justify-content:center}#wxc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#wxA{width:18px!important}#wxc #wxS{font-size:inherit}#wxN{display:block;min-width:64px}
+#board{right:16px;top:16px;width:236px;padding:8px;margin:0;list-style:none}
+#board li{display:grid;grid-template-columns:22px 12px 1fr auto;gap:8px;align-items:center;padding:3px 8px;border-radius:8px;font-size:15px}
+#board li.me{background:var(--paper);color:var(--ink);text-shadow:none;font-weight:600}
+#board i{width:12px;height:12px;border-radius:50%}
+#board .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#seg{left:50%;top:104px;transform:translateX(-50%);font:600 20px/1.2 "Saira Condensed",sans-serif;white-space:nowrap}
+#msg{left:50%;top:30%;transform:translate(-50%,-50%);font:800 clamp(30px,6vw,60px)/1 "Saira Condensed",sans-serif;text-align:center;width:90%;transition:opacity .3s;opacity:0}
+#prof{left:16px;right:16px;bottom:14px;height:74px;padding:6px 10px}
+#prof svg{width:100%;height:100%;display:block;overflow:visible}
+#map{left:16px;bottom:100px;width:170px;height:170px}
+#item{right:16px;bottom:100px;display:flex;gap:10px;align-items:center}
+#useBtn{width:92px;height:92px;border-radius:50%;padding:0;background:var(--glass);border:4px solid rgba(255,255,255,.35)}
+#useBtn svg{width:46px;height:46px;display:block;margin:auto}
+#itemTxt{text-align:right;max-width:190px;font-size:14px}
+#itemTxt b{display:block;font:600 22px/1.1 "Saira Condensed",sans-serif}
+#lanes{left:50%;bottom:98px;transform:translateX(-50%);width:210px;text-align:center;font-size:13px}
+#laneTxt{white-space:nowrap}
+#lanes div{height:8px;border-radius:4px;background:rgba(255,255,255,.28);position:relative;margin-bottom:4px}
+#lanes i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--sun);transform:translateX(-50%);left:50%}
+#pad{left:16px;bottom:100px;display:grid;grid-template-columns:52px 52px;gap:8px}
+#pad.bk [data-k=up],#pad.bk [data-k=dn]{display:none}#pad button{touch-action:none;width:52px;height:52px;padding:0;font-size:22px;background:var(--glass)}
+#corner{right:16px;top:auto;bottom:206px;display:flex;gap:8px}
+button.strava{background:#fc5200;color:#fff}button.strava:hover{background:#e34a00}button:disabled{opacity:.6}#stravaMsg:empty{display:none}#stravaMsg a{color:inherit;font-weight:700}.sv{display:flex;justify-content:space-between;align-items:center;gap:14px}.sv div{display:grid}.sv span{font-size:14px;opacity:.85}.sv button{flex:none}
+#camPick{right:16px;bottom:262px;display:grid;grid-template-columns:repeat(5,auto);gap:8px;background:rgba(14,18,28,.95);padding:12px;border-radius:14px;z-index:3}#camPick button{min-height:52px;font-size:16px;padding:8px 14px}#camPick button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#corner button{background:var(--glass);font-size:14px;padding:6px 12px}
+@media(min-width:761px),(orientation:landscape){#pad{left:200px}}
+@media(max-width:760px) and (orientation:portrait){#pw .ex{display:none}#camPick{grid-template-columns:repeat(2,auto);right:10px;bottom:auto;top:206px}
+ #map{display:none}#pw{left:10px;top:10px;width:142px;padding:8px 12px}#watts{font-size:52px}#pw .row b{font-size:20px}
+ #board{right:10px;top:10px;width:172px}#board li{font-size:13px;padding:2px 6px;gap:6px}
+ #wxc svg{width:18px;height:18px}#wxN{min-width:0}#top{top:222px;gap:13px;white-space:nowrap;padding:6px 14px}#top b{font-size:24px}#seg{top:284px;font-size:16px}
+ #lanes{bottom:226px;width:150px}#prof{left:10px;right:10px;height:60px;bottom:10px}
+ #corner{bottom:auto;top:156px;right:10px}#corner button{padding:6px 10px}#itemTxt{max-width:100px}#msg{top:44%}
+}
+</style>
+<div id="tags" aria-hidden="true"></div>
+<section id="hud" hidden aria-label="Ride display">
+ <div id="pw" class="panel"><span id="watts" class="num">0</span><small id="wkg">0.0 W/kg</small><div id="zone"><i></i></div>
+  <div class="row"><div><b id="spd">0</b><span>km/h</span></div><div class="ex"><b id="avgS">–</b><span>avg km/h</span></div><div><b id="cad">0</b><span>rpm</span></div><div><b id="hr">–</b><span>bpm</span></div><div><b id="dist">0.0</b><span>km</span></div><div><b id="time">0:00</b><span>elapsed</span></div><div class="ex"><b id="kcal">–</b><span>kcal</span></div><div class="ex"><b id="avgW">–</b><span>avg watts</span></div></div></div>
+ <div id="top" class="panel"><div><b id="grade">0%</b><span>gradient</span></div><div><b id="lap">1/1</b><span id="lapL">lap</span></div><div id="wxc"><b><svg id="wxI" viewBox="0 0 24 24"></svg><span id="wxS"></span><svg id="wxA" viewBox="0 0 24 24"><path d="M12 21V4M6 10l6-6 6 6"/></svg></b><span id="wxN"></span></div></div>
+ <div id="seg" class="panel" hidden></div>
+ <ol id="board" class="panel"></ol>
+ <div id="msg" role="status"></div>
+ <canvas id="map" width="340" height="340"></canvas>
+ <div id="lanes"><div><i></i></div><span id="laneTxt"></span></div>
+ <div id="pad"><button data-k="up" aria-label="More power">+</button><button data-k="dn" aria-label="Less power">−</button><button data-k="lt" aria-label="Move left">◀</button><button data-k="rt" aria-label="Move right">▶</button></div>
+ <div id="camPick" hidden></div><div id="corner"><button id="muteBtn">Sound on</button><button id="camBtn">Camera</button><button id="skipBtn" hidden>Skip 500 m</button><button id="endBtn">End ride</button></div>
+ <div id="item"><div id="itemTxt"></div><button id="useBtn" aria-label="Use power-up"></button></div>
+ <div id="prof" class="panel"></div>
+</section>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(8,11,18,.62);display:grid;place-items:center;padding:16px;overflow:auto}
+.dlg>:is(div,form){background:#1b2130;border-radius:18px;padding:24px;width:min(560px,100%);display:grid;gap:14px}
+.dlg h2{font-size:34px}
+.dlg p{margin:0}
+.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg label{display:grid;gap:4px;font-size:14px}
+.dlg .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.dlg input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
+.dlg label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:var(--hot)}
+#sw{display:flex;gap:8px;flex-wrap:wrap}#sw button{width:44px;padding:0;border:3px solid transparent}#sw button[aria-pressed=true]{border-color:#fff}
+#code{font-size:58px;letter-spacing:.06em;user-select:text;-webkit-user-select:text}
+#who{list-style:none;padding:0;margin:0;display:grid;gap:6px}#openL{list-style:none;padding:0;margin:0;display:grid;gap:6px}#openL li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px}#openL li div{display:grid}#openL li span{font-size:14px;opacity:.85}#acForm details{font-size:14px;line-height:1.45}#acForm summary{min-height:32px;cursor:pointer}#acForm a{color:inherit}#acTxt:empty{display:none}#acForm input{width:100%;font-size:16px;min-height:44px;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 12px}#acSub{padding-top:6px}#who li{background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#stats b{display:block;font:800 30px/1 "Saira Condensed",sans-serif}#stats span{font-size:13px;opacity:.85}
+#pchart{width:100%;height:80px;display:block}
+.dlg h3{font-size:22px}.st,#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st b{display:block;font:800 26px/1 "Saira Condensed",sans-serif}.st span{font-size:13px;opacity:.85}
+#rHist,#rList{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}#rHist li{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+#rList li{display:flex;gap:8px}.pickR{flex:1;display:flex;justify-content:space-between;border:2px solid transparent}.pickR[aria-pressed=true]{border-color:var(--sun)}.pickR span{font-weight:400}.del{background:none;font-size:14px;text-decoration:underline}
+textarea{width:100%;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;color:inherit;margin-bottom:8px;user-select:text;-webkit-user-select:text}
+.xp{background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px;display:grid;gap:8px}.xp div{display:flex;justify-content:space-between;align-items:baseline}.xp b{font:800 28px/1 "Saira Condensed",sans-serif;color:var(--sun)}.xp u{height:10px;border-radius:5px}.xp p{font-size:13px}#xpG{font-size:16px;font-weight:600}
+#garage{position:fixed;inset:0;pointer-events:none}.gp{pointer-events:auto;position:absolute;right:16px;top:16px;bottom:16px;width:min(420px,46vw);background:rgba(18,22,31,.86);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}.gp header{display:flex;justify-content:space-between;align-items:center}.gp h2{font-size:36px}.gp p{margin:0;font-size:14px}
+#gTabs{display:flex;flex-wrap:wrap;gap:6px}#gTabs button{padding:6px 12px;font-size:15px}#gTabs button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#gItems{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-content:start;flex:1}.gi{display:grid;gap:4px;justify-items:start;align-content:center;text-align:left;min-height:64px;border:2px solid transparent;padding:10px 12px}.gi[aria-pressed=true]{border-color:var(--sun)}.gi i{width:100%;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.gi b{font:600 17px/1.1 "Saira Condensed",sans-serif}.gi span{font-size:13px;font-weight:400}.gi.lock{background:rgba(255,255,255,.05)}.gi.lock b,.gi.lock i{opacity:.55}.gi.lock span{color:var(--sun)}
+@media(max-width:760px) and (orientation:portrait){.gp{left:0;right:0;bottom:0;top:auto;width:auto;height:47%;border-radius:18px 18px 0 0;padding:12px 14px}.gp h2{font-size:26px}.gp header .go{font-size:18px;padding:8px 18px}#gTabs{flex-wrap:nowrap;overflow-x:auto;flex:none}#gTabs button{flex:none}}
+/* tablet on a stand: read it from the saddle */
+@media(min-width:900px) and (min-height:600px) and (pointer:coarse){#watts{font-size:104px}#pw{width:264px}#pw small{font-size:18px}#pw .row b{font-size:36px}#pw .row span,#top span{font-size:15px}#top{gap:28px}#top b{font-size:44px}#wxc svg{width:30px;height:30px}#wxA{width:22px!important}#board{width:290px}#board li{font-size:18px;padding:5px 10px}#useBtn{width:124px;height:124px}#useBtn svg{width:62px;height:62px}#pad{grid-template-columns:66px 66px}#pad button{width:66px;height:66px;font-size:28px}#corner{bottom:240px}#camPick{bottom:304px}#corner button{min-height:52px;font-size:16px;padding:8px 16px}#seg{top:122px;font-size:26px}#prof{height:88px}#map,#pad,#item{bottom:116px}#lanes{bottom:114px;width:260px;font-size:15px}#menu header button{min-height:52px;padding-inline:13px}#menu header{gap:8px}#menu header h1{font-size:50px}.opts select,.opts button{min-height:54px;font-size:18px}.opts button.go{font-size:30px;padding:14px 46px}#courses svg{height:52px}#courses b{font-size:24px}#courses button{padding:16px 18px}.gp{width:min(480px,46vw)}}
+@media(max-height:520px) and (min-width:560px){#pw{width:236px}#pw .row{grid-template-columns:repeat(3,1fr);gap:3px 10px}#pw .row b{font-size:23px}.dlg{padding:8px}.dlg>:is(div,form){zoom:.8;width:min(860px,100%);gap:10px;padding:18px}.gp{zoom:.75}#hud,#menu{zoom:.72}#cblurb{display:none}#map{display:none}#pad{left:16px}#menu header{gap:8px}#menu h1{font-size:44px}#menu header button{padding:8px 12px}.chip{min-width:120px}}
+#menu .brand{margin-right:auto;display:grid;justify-items:start}#menu header #verBtn{background:none;padding:4px 8px 4px 0;min-height:32px;font-size:14px;font-weight:600;opacity:.9;text-shadow:0 1px 6px rgba(0,0,0,.7)}.vr{display:flex;align-items:center;gap:6px;margin-top:5px}#menu header #newV{background:var(--hot);color:#fff;padding:4px 14px;min-height:36px;font-size:15px}@media(min-width:900px) and (pointer:coarse){#menu header{gap:7px;padding-inline:16px}#menu header button:not(.vr *){padding-inline:11px;font-size:16px}.chip{min-width:118px}}#verL{display:grid;gap:16px;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}#verL span{font-size:13px;opacity:.85}#verL ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px;line-height:1.35}
+@media(max-width:760px) and (orientation:portrait){#menu .brand{flex:1 0 100%}}
+.test .xp{display:none}#courses .tag{font:600 12px/1 Inter,sans-serif;color:var(--sun);font-style:normal}#courses .plus{border:2px dashed rgba(255,255,255,.35);align-content:center}
+.elist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.elist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 12px}.elist li>div:first-child{display:grid}.elist span{font-size:14px;opacity:.85}.bs{display:flex;flex-wrap:wrap;gap:8px}.elist button.go{font:600 16px/1 Inter,sans-serif}.elist button{padding:8px 12px;min-height:40px}.dlg select{width:100%}#ridL .bs{flex-wrap:nowrap}#ridL select{width:auto}#ridL li>div:first-child{min-width:0;flex:1 1 240px;overflow-wrap:anywhere}
+#gpxOpt{display:grid;gap:12px}#gpxProf svg{width:100%;height:70px;display:block}
+#edit{position:fixed;inset:0;background:#10141f;display:grid;grid-template:auto 1fr 170px/auto 1fr 320px;z-index:3;user-select:none;-webkit-user-select:none}#edit[hidden]{display:none}#edit header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px}#edit header .gap{flex:1}#edit button{min-height:42px;padding:8px 14px;font-size:16px}#eState{padding:0 8px;opacity:.85}
+#eTools{display:flex;flex-direction:column;gap:6px;padding:0 8px 8px}#eTools button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--sun);color:#12161f}#eMap{width:100%;height:100%;min-height:0;touch-action:none;display:block;cursor:crosshair}
+#ePanel{overflow:auto;padding:4px 14px 14px;display:grid;gap:12px;align-content:start}#ePanel h3{font-size:20px;margin:4px 0 0}#ePanel h4{margin:0;font-size:15px}#ePanel label{display:grid;gap:4px;font-size:14px}#ePanel label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}#ePanel input:not([type=checkbox]):not([type=range]),#ePanel textarea,#ePanel select{width:100%;font:inherit;font-size:16px;color:inherit;background:rgba(14,18,28,.8);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 12px;min-height:42px}#ePanel input[type=range]{width:100%;accent-color:var(--hot);min-height:34px}.hint{margin:0;font-size:14px;line-height:1.4;opacity:.9}.hint:empty{display:none}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:7px 12px!important;font-size:15px!important}
+#edit footer{grid-column:1/-1;display:grid;grid-template-rows:auto 1fr;min-height:0;padding:0 8px 8px}#edit footer>div{display:flex;gap:16px;padding:6px 6px;font-size:15px}#eWarn{color:var(--sun)}#eProf{width:100%;height:100%;min-height:0;touch-action:none;display:block;border-radius:10px;cursor:ns-resize}
+#look{position:fixed;left:16px;right:16px;bottom:18px;display:flex;gap:14px;align-items:center;z-index:3}#look[hidden]{display:none}#look input{flex:1;accent-color:var(--hot);min-height:40px}#look button{background:var(--glass)}
+@media(max-height:520px){#edit{grid-template:auto 1fr 96px/auto 1fr 250px}#edit button{min-height:34px;padding:5px 10px;font-size:14px}#edit header{padding:6px 8px}#edit footer>div{padding:2px 6px;font-size:13px}}
+#gateLogo{display:none}body.gate>*:not(#acctDlg):not(script):not(style){visibility:hidden!important}body.gate #acctDlg{z-index:50;background:linear-gradient(165deg,#31425c 0%,#182234 48%,#0b1018 100%)}#gatePic{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}#gateVer{display:none}body.gate #gateVer{display:block;margin:0;opacity:.55;font-size:13px;text-align:center}body.gate #gateLogo{display:block;margin-bottom:6px}body.gate #gateLogo svg{display:block;width:min(100%,330px);height:auto}body.gate #acX{display:none}body.gate #acForm{width:min(420px,100%);margin-left:clamp(0px,46vw,560px);background:rgba(11,16,24,.90)}body.gate #acForm .two{grid-template-columns:1fr}body.gate #acForm .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.gate #acForm .btns>*{width:100%;margin:0;white-space:normal}body.gate #acGo{order:-1;grid-column:1/-1}body.gate #acForgot[hidden]+#acSwap{grid-column:1/-1}@media(max-width:900px){body.gate #acForm{margin-left:0}}#load[hidden]{display:none}#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font:600 20px/1.2 "Saira Condensed",sans-serif;transition:opacity .4s;text-align:center}#load>div{display:grid;gap:26px;justify-items:center;width:min(76%,560px)}#load svg{width:100%;height:auto}#menu h1 svg{display:block;width:clamp(150px,18vw,215px);height:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}#veil{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .4s;z-index:4}#veil.on{opacity:1}#veil b{display:block;font:800 clamp(38px,7vw,72px)/1 "Saira Condensed",sans-serif}#veil span{font-size:18px;opacity:.85}
+</style>
+<div class="dlg" id="setDlg" hidden role="dialog" aria-label="Settings"><div>
+ <h2>Settings</h2>
+ <div class="two"><label>Name<input type="text" id="sName" maxlength="16"></label><label>Weight (kg)<input type="number" id="sKg" min="35" max="180"></label>
+ <label>FTP (watts)<input type="number" id="sFtp" min="60" max="500"></label><label>Cadence for mid-road (rpm)<input type="number" id="sBase" min="60" max="110"></label></div>
+ <label><span>Hill feel on the bike: <b id="feelV"></b></span><input type="range" id="sFeel" min="0" max="100" step="10"></label>
+ <label class="chk"><input type="checkbox" id="sSteer">Steer with cadence</label>
+ <label class="chk"><input type="checkbox" id="sSprint">Sprint above 150% FTP to fire a power-up</label>
+ <label class="chk"><input type="checkbox" id="sWide">Always landscape, even if the screen is locked upright</label>
+ <label class="chk"><input type="checkbox" id="sSound">Sound</label>
+ <div class="two"><label>Music<input type="range" id="sMus" min="0" max="100" step="5"></label><label>Effects<input type="range" id="sFx" min="0" max="100" step="5"></label></div>
+ <div class="sv"><div><b>Strava</b><span id="sStravaT"></span></div><button type="button" id="sStrava" class="strava">Connect with Strava</button></div>
+ <label class="chk" id="sAutoL" hidden><input type="checkbox" id="sAuto">Send bike rides to Strava automatically</label>
+ <label>Graphics<select id="sQ"><option value="auto">Auto</option><option value="cine">Cinema, 30 fps</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+ <p style="font-size:13px;opacity:.8">Trees by EZ-Tree (MIT). Ground textures adapted from Babylon.js Assets (CC BY 4.0) and Poly Haven (CC0). Bark from ambientCG (CC0). People and hair from MakeHuman (CC0).</p>
+ <div class="sv"><div><b id="verSet"></b></div><button type="button" id="verMore">What’s new</button></div>
+ <div class="btns"><button class="go" id="setOk">Save</button></div>
+</div></div>
+<div class="dlg" id="netDlg" hidden role="dialog" aria-label="Race friends"><div>
+ <h2>Race friends</h2>
+ <div id="netStart"><div id="openBox"><h3>Open races</h3><ul id="openL"></ul><br></div><p>Host a race, or enter a friend's code.</p><br>
+  <div class="two"><button id="hostBtn">Host a race</button><div style="display:flex;gap:8px"><input type="text" id="joinCode" maxlength="5" placeholder="Code" aria-label="Race code" autocapitalize="characters" autocomplete="off"><button id="joinBtn">Join</button></div></div><label class="chk" id="hostOpenL"><input type="checkbox" id="hostOpen" checked>Show my race in the open list</label></div>
+ <div id="netLobby" hidden><div id="code" class="num"></div><p id="netInfo"></p><br><ul id="who"></ul></div>
+ <p id="netErr" role="status"></p>
+ <div class="btns"><button id="netClose">Leave</button><button class="go" id="netGo" hidden>Start race</button></div>
+</div></div>
+<div class="dlg" id="doneDlg" hidden role="dialog" aria-label="Result"><div>
+ <h2 id="dTitle"></h2><p id="dSub"></p><div id="stats"></div><div class="xp"><div><b id="xpT"></b><span id="xpL"></span></div><u><i id="xpB"></i></u><p id="xpW"></p><p id="xpG"></p></div><svg id="pchart" preserveAspectRatio="none" viewBox="0 0 100 40" aria-label="Power through the ride"></svg>
+ <p id="stravaMsg" role="status" style="margin:0"></p>
+ <div class="btns"><button id="stravaBtn" class="strava" hidden>Upload to Strava</button><button id="tcxBtn">Save ride file</button><button class="go" id="againBtn">Back to courses</button></div>
+</div></div>
+<div class="dlg" id="infoDlg" hidden role="dialog" aria-label="Bike connection"><div><h2 id="iTitle"></h2><p id="iText"></p><div class="btns"><button class="go" id="iOk">OK</button></div></div></div>
+<div class="dlg" id="ridDlg" hidden role="dialog" aria-label="Riders"><div>
+ <div><h2 id="rName"></h2><p id="rLv"></p></div><u><i id="rBar"></i></u><div id="rStats" class="st"></div>
+ <div class="sv" id="acRow"><div><b id="acName"></b><span id="acInfo" role="status"></span></div><button type="button" id="acBtn">Sign in or join</button></div>
+ <h3>Recent rides</h3><ul id="rHist"></ul>
+ <div class="guest"><h3>Riders on this device</h3><ul id="rList"></ul>
+ <div style="display:flex;gap:8px"><input type="text" id="newName" maxlength="16" placeholder="New rider's name" aria-label="New rider's name" autocomplete="off"><button id="newR" style="white-space:nowrap">Add rider</button></div>
+ <p id="rSave" style="font-size:14px"></p></div>
+ <div id="bkBox" hidden><textarea id="bkText" rows="3" aria-label="Backup text" spellcheck="false"></textarea><button id="bkGo">Restore</button></div><p id="bkMsg" role="status"></p>
+ <div class="btns"><button id="acDel" hidden>Delete account</button><button id="bkCopy" class="guest">Copy backup</button><button id="bkPaste" class="guest">Restore backup</button><button class="go" id="ridOk">Done</button></div>
+</div></div>
+<div class="dlg" id="acctDlg" hidden role="dialog" aria-label="Account"><form id="acForm" novalidate><div id="gateLogo" aria-hidden="true"></div>
+ <div><h2 id="acT"></h2><p id="acSub"></p></div>
+ <div class="two"><label id="acMailL">Email<input type="email" id="acMail" name="email" autocomplete="username" autocapitalize="none" maxlength="200"></label><label id="acCodeL">Code from the email<input type="text" id="acCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><label id="acPassL"><span id="acPassT">Password</span><input type="password" id="acPass" name="password" maxlength="72"></label><label id="acInvL">Invite code<input type="text" id="acInv" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></label></div>
+ <p id="acTxt" role="status"></p>
+ <details id="acPriv"><summary>What is stored, and who sees it</summary><p>Your email, your rider (name, weight, FTP, level, kit) and your bike rides (power, cadence, heart rate, speed and time), kept on a server in London. Rides you add from a GPX file are saved too, including the road they follow. Only you can see your rides. Other riders see your rider name, level, kit and live race figures when you race together, and your name if you list an open race. If you connect Strava, Breakaway can add rides to your Strava but cannot read it. The person who runs this game can reach stored data to keep it working. Delete your account at any time and all of it goes. Questions: <a href="https://github.com/adamcutler-byte/breakaway/issues" target="_blank" rel="noopener">contact page</a>, which is public, so leave out private details.</p></details>
+ <div class="btns"><button type="button" id="acX">Cancel</button><button type="button" id="acForgot">Forgotten password</button><button type="button" id="acSwap"></button><button class="go" id="acGo" type="submit"></button></div><p id="gateVer"></p>
+</form></div>
+<div class="dlg" id="verDlg" hidden role="dialog" aria-label="What's new"><div><h2 id="verT"></h2><div id="verL" tabindex="0"></div><div class="btns"><button id="verNew" hidden>Get the new version</button><button class="go" id="verOk">OK</button></div></div></div>
+<div class="dlg" id="gpxDlg" hidden role="dialog" aria-label="Add a ride"><div>
+ <div><h2>Add a ride</h2><p>Choose a GPX file from Strava, Garmin, Komoot or your bike computer, and ride it here with its real distance and gradients. TCX files work too.</p></div>
+ <input type="file" id="gpxF" accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml,application/octet-stream" hidden>
+ <div id="gpxOpt" hidden><div id="gpxProf"></div><div id="gpxS" class="st"></div><div class="two"><label>Name<input type="text" id="gpxN" maxlength="60"></label><label>Scenery<select id="gpxTh"></select></label><label>Time of day<select id="gpxLi"></select></label></div></div>
+ <p id="gpxT" role="status"></p>
+ <div id="mineH"><h3>My rides</h3><ul id="mine" class="elist"></ul></div>
+ <div class="btns"><button id="gpxX">Close</button><button id="gpxPick">Choose a file</button><button id="gpxGo" hidden>Ride once</button><button class="go" id="gpxSave" hidden>Save and open</button></div>
+</div></div>
+<div class="dlg" id="admDlg" hidden role="dialog" aria-label="Admin"><div>
+ <h2>Admin</h2><p id="admT" role="status"></p>
+ <h3>Riders</h3><p id="ridN"></p><label id="ridFL" hidden>Find a rider<input type="search" id="ridF" autocomplete="off"></label><ul id="ridL" class="elist"></ul><p>A change reaches the rider within a couple of minutes, or when they next open the game. It never interrupts a ride.</p>
+ <h3>Routes</h3><ul id="admL" class="elist"></ul><button id="admNew">New route</button>
+ <h3>Invite codes</h3><ul id="invL" class="elist"></ul><div class="two"><label>New code<input type="text" id="invN" maxlength="30" autocapitalize="characters" autocomplete="off"></label><label>Note to yourself<input type="text" id="invNote" maxlength="40"></label></div><button id="invGo">Add code</button>
+ <div class="btns"><button class="go" id="admX">Done</button></div>
+</div></div>
+<section id="edit" hidden aria-label="Route editor">
+ <header><button id="eX">Close</button><b id="eState"></b><span class="gap"></span><button id="eUndo">Undo</button><button id="eRedo">Redo</button><button id="eFit">Fit</button><button id="eLook">See it in 3D</button><button id="eRide">Test ride</button><button id="eSave">Save draft</button><button id="ePub" class="go">Publish</button></header>
+ <nav id="eTools" aria-label="Tools"><button data-t="road">Road</button><button data-t="range">Surfaces</button><button data-t="land">Land</button><button data-t="scene">Scenery</button><button data-t="look">World</button></nav>
+ <canvas id="eMap" aria-label="Map of the route"></canvas><div id="ePanel"></div>
+ <footer><div><span id="eInfo"></span><span id="eWarn" role="status"></span></div><canvas id="eProf" aria-label="Height profile"></canvas></footer>
+</section>
+<div id="look" hidden><button id="lookX">Back to editor</button><input type="range" id="lookS" min="0" max="990" step="5" value="0" aria-label="Place on the route"><button id="lookC">From above</button></div>
+<section id="garage" hidden aria-label="Garage"><div class="gp"><header><div><h2>Garage</h2><p id="gLv"></p></div><button class="go" id="garDone">Done</button></header><div id="gTabs" role="group" aria-label="Item type"></div><div id="gItems"></div><p id="gNote" role="status"></p></div></section>
+<div id="load"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 100" role="img" aria-label="Breakaway"><defs><linearGradient id="lgG2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset=".55" stop-color="#ff5a2a"/><stop offset="1" stop-color="#ff3d3d"/></linearGradient><mask id="lgM2" maskUnits="userSpaceOnUse" x="0" y="0" width="740" height="100"><rect width="740" height="100" fill="#fff"/><path d="M360 26L485 28L360 30.4Z" fill="#000"/><path d="M360 50L540 52L360 54.4Z" fill="#000"/><path d="M360 74L502 76L360 78.4Z" fill="#000"/></mask></defs><path fill="#fff8ea" fill-rule="evenodd" d="M24.0 0.0 81.0 0.0 90.1 12.0 83.6 39.0 71.0 50.0 80.4 61.0 73.9 88.0 59.0 100.0 0.0 100.0ZM45.0 21.0 62.0 21.0 57.4 40.0 40.4 40.0ZM35.6 60.0 54.6 60.0 50.0 79.0 31.0 79.0ZM102.0 0.0 161.0 0.0 170.1 12.0 161.2 49.0 147.6 60.0 153.0 100.0 124.0 100.0 119.9 63.0 112.9 63.0 104.0 100.0 78.0 100.0ZM123.0 21.0 142.0 21.0 136.7 43.0 117.7 43.0ZM182.0 0.0 244.0 0.0 233.0 21.0 203.0 21.0 198.6 39.0 226.6 39.0 215.6 60.0 193.6 60.0 189.0 79.0 223.0 79.0 212.0 100.0 158.0 100.0ZM263.0 0.0 293.0 0.0 299.0 100.0 270.0 100.0 267.7 43.0 238.0 100.0 209.0 100.0ZM322.0 0.0 348.0 0.0 339.1 37.0 367.0 0.0 397.0 0.0 361.0 46.0 377.0 100.0 347.0 100.0 338.2 66.0 329.8 76.0 324.0 100.0 298.0 100.0Z"/><path fill="url(#lgG2)" fill-rule="evenodd" d="M441.0 0.0 471.0 0.0 477.0 100.0 448.0 100.0 445.7 43.0 416.0 100.0 387.0 100.0ZM483.0 0.0 511.0 0.0 506.1 58.0 529.6 14.0 550.6 14.0 553.1 58.0 576.0 0.0 604.0 0.0 561.0 100.0 531.0 100.0 529.6 58.0 508.0 100.0 478.0 100.0ZM615.0 0.0 645.0 0.0 651.0 100.0 622.0 100.0 619.7 43.0 590.0 100.0 561.0 100.0ZM654.0 0.0 684.0 0.0 688.6 35.0 710.0 0.0 740.0 0.0 695.1 62.0 686.0 100.0 660.0 100.0 669.1 62.0Z" mask="url(#lgM2)"/></svg><span id="loadT">Building the course…</span></div></div>
+<div id="veil" aria-live="polite"><div><b id="veilN"></b><span id="veilS"></span></div></div>
+
+@@DATA@@<script type="module">@@MAIN@@</script>
+<script>setTimeout(()=>{const l=document.getElementById('load');if(l&&l.style.opacity!=='0')document.getElementById('loadT').textContent='Still loading. The game needs an internet connection.'},40000)</script>
+</body>
+</html>

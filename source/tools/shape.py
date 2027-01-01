@@ -1,0 +1,21 @@
+# rider shapes, on top of the whole-body mix
+SHAPE=dict(
+ male={'torso/torso-vshape-decr':.25,'torso/torso-scale-horiz-decr':.15,'torso/torso-muscle-dorsi-decr':.25,'*armslegs/upperarm-shoulder-muscle-decr':.5,'*armslegs/upperarm-muscle-decr':.25,'*armslegs/upperarm-fat-decr':.2,
+  'head/head-age-incr':.10,'head/head-fat-decr':.15,'head/head-oval':.25,
+  '*eyes/eye-height2-decr':.35,'*eyes/eye-height1-decr':.2,'*eyes/eye-height3-decr':.2,
+  'expression/units/caucasian/eye-$-closure':.08,'expression/units/caucasian/eyebrows-$-down':.05,
+  '*cheek/cheek-bones-incr':.3,'*cheek/cheek-volume-decr':.15,
+  'chin/chin-width-incr':.15,'chin/chin-prominent-incr':.15,'chin/chin-bones-incr':.15,
+  'nose/nose-hump-incr':.15,'nose/nose-point-width-decr':.3,'nose/nose-scale-horiz-decr':.2,
+  'mouth/mouth-upperlip-volume-decr':.3,'mouth/mouth-lowerlip-volume-decr':.3},
+ female={'torso/torso-vshape-decr':.15,'torso/torso-scale-horiz-decr':.10,'*armslegs/upperarm-shoulder-muscle-decr':.4,'*armslegs/upperarm-muscle-decr':.2,
+  'head/head-fat-decr':.05,'head/head-oval':.35,
+  '*eyes/eye-height2-decr':.45,'*eyes/eye-height1-decr':.25,'*eyes/eye-height3-decr':.25,
+  'expression/units/caucasian/eye-$-closure':.15,
+  '*cheek/cheek-bones-incr':.2,'nose/nose-scale-horiz-decr':.25,'nose/nose-point-width-decr':.3,'chin/chin-width-decr':.15})
+HAIRS=(('short','hair_culturalibre_hair_02'),('swept','hair_short01'),('tail','hair_ponytail01'),('lash','eyelashes_eyelashes01'),('browm','eyebrows_eyebrow010'),('browf','eyebrows_eyebrow001'))
+TEXN={'hair_culturalibre_hair_02':'hair_culturalibre_hair_02_dye','hair_short01':'hair_short01_dye','hair_ponytail01':'hair_ponytail01_dye'}
+WIPE={'hair_short01_dye':[(.96,1,0,.16)],'hair_ponytail01_dye':[(0,.04,.80,1)]}
+SZ_={'lash':256,'browm':512,'browf':512}
+NARROW=dict(male=.034,female=.006)
+PROTRACT=19
